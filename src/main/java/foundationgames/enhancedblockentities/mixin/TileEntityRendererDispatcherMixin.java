@@ -20,9 +20,19 @@ public abstract class TileEntityRendererDispatcherMixin {
 
     @Inject(
             method = "render(Lnet/minecraft/tileentity/TileEntity;FI)V",
-            at = @At("HEAD")
+            at = @At("HEAD"),
+            cancellable = true
     )
     private void enhanced_bes$enterWorldRender(TileEntity tileentityIn, float partialTicks, int destroyStage, CallbackInfo ci) {
+        if (destroyStage < 0 && tileentityIn != null && tileentityIn.hasWorld()) {
+            EnhancedBlockEntityRegistry.Entry entry = EnhancedBlockEntityRegistry.ENTITIES.get(tileentityIn.getClass());
+            if (entry != null && EnhancedBlockEntityRegistry.BLOCKS.contains(tileentityIn.getBlockType())) {
+                if (!entry.condition.shouldRender(tileentityIn)) {
+                    ci.cancel();
+                    return;
+                }
+            }
+        }
         this.enhanced_bes$inWorldRender = true;
     }
 

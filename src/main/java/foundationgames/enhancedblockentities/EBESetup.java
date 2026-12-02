@@ -28,8 +28,9 @@ public enum EBESetup {;
 
     public static void setupSigns() {
         SignBlockEntityRendererOverride override = new SignBlockEntityRendererOverride();
-        EnhancedBlockEntityRegistry.register(Blocks.STANDING_SIGN, TileEntitySign.class, BlockEntityRenderCondition.ALWAYS, override);
-        EnhancedBlockEntityRegistry.register(Blocks.WALL_SIGN, TileEntitySign.class, BlockEntityRenderCondition.ALWAYS, override);
+        BlockEntityRenderCondition signCond = SignBlockEntityRendererOverride::shouldRenderSignText;
+        EnhancedBlockEntityRegistry.register(Blocks.STANDING_SIGN, TileEntitySign.class, signCond, override);
+        EnhancedBlockEntityRegistry.register(Blocks.WALL_SIGN, TileEntitySign.class, signCond, override);
     }
 
     public static void setupShulkerBoxes() {
