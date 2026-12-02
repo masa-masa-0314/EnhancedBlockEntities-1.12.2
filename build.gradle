@@ -1,0 +1,82 @@
+plugins {
+    id 'java-library'
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.6'
+}
+
+group = 'foundationgames.enhancedblockentities'
+version = project.mod_version
+
+base {
+    archivesName = project.mod_file_name + '-' + project.minecraft_version_out
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(8))
+    }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+minecraft {
+    mcVersion = project.minecraft_version
+    mcpMappingChannel = project.mappings_channel
+    mcpMappingVersion = project.mappings_version
+
+    extraRunJvmArguments.addAll([
+        '-Dmixin.checks.interfaces=true',
+        '-Dmixin.debug.export=true'
+    ])
+}
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+    maven {
+        name = 'CleanroomMC Maven'
+        url = 'https://maven.cleanroommc.com'
+    }
+    maven {
+        name = 'SpongePowered Maven'
+        url = 'https://repo.spongepowered.org/maven'
+    }
+}
+
+dependencies {
+    String mixinBooter = modUtils.enableMixins('zone.rong:mixinbooter:10.6', "mixins.${project.mod_id}.refmap.json")
+    implementation(mixinBooter) {
+        transitive = false
+    }
+    annotationProcessor('org.ow2.asm:asm-debug-all:5.2')
+    annotationProcessor('com.google.guava:guava:32.1.2-jre')
+    annotationProcessor('com.google.code.gson:gson:2.8.9')
+    annotationProcessor(mixinBooter) {
+        transitive = false
+    }
+}
+
+processResources {
+    inputs.property 'mod_version', project.mod_version
+    inputs.property 'minecraft_version', project.minecraft_version
+
+    filesMatching('mcmod.info') {
+        expand(
+            'mod_version': project.mod_version,
+            'minecraft_version': project.minecraft_version
+        )
+    }
+}
+
+jar {
+    manifest {
+        attributes(
+            'FMLCorePluginContainsFMLMod': 'true',
+            'ForceLoadAsMod': 'true',
+            'MixinConfigs': "mixins.${project.mod_id}.json",
+            'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker'
+        )
+    }
+}

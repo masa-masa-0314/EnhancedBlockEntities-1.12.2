@@ -1,0 +1,12 @@
+[
+  {
+    "modid": "enhancedblockentities",
+    "name": "Enhanced Block Entities",
+    "description": "Improves the performance of block entity rendering by using baked block models instead of tile entity renderers where possible. Forge 1.12.2 port with OptiFine compatibility.",
+    "version": "${mod_version}",
+    "mcversion": "${minecraft_version}",
+    "url": "https://github.com/FoundationGames/EnhancedBlockEntities",
+    "authorList": ["FoundationGames", "Ported to 1.12.2"],
+    "credits": "FoundationGames for the original Enhanced Block Entities mod"
+  }
+]
