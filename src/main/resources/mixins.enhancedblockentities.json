@@ -11,6 +11,7 @@
     "BlockStateContainerStateMixin",
     "TileEntityChestMixin",
     "TileEntityEnderChestMixin",
+    "TileEntityMixin",
     "TileEntityRendererDispatcherMixin",
     "TileEntityShulkerBoxMixin"
   ],
