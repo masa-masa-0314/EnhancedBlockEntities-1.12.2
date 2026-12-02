@@ -26,6 +26,9 @@ import net.minecraft.client.renderer.block.model.ModelRotation;
 import net.minecraft.client.renderer.block.model.SimpleBakedModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraft.client.renderer.texture.TextureUtil;
+import net.minecraft.client.resources.IResource;
+import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.Item;
@@ -81,13 +84,13 @@ public final class EBEModelBakery {
     public static void onTextureStitch(TextureStitchEvent.Pre event) {
         TextureMap map = event.getMap();
         SPRITE_CHEST_NORMAL = map.registerSprite(new ResourceLocation("minecraft", "entity/chest/normal"));
-        SPRITE_CHEST_NORMAL_DOUBLE = map.registerSprite(new ResourceLocation("minecraft", "entity/chest/normal_double"));
+        SPRITE_CHEST_NORMAL_DOUBLE = registerNonSquareSprite(map, "entity/chest/normal_double");
         SPRITE_CHEST_TRAPPED = map.registerSprite(new ResourceLocation("minecraft", "entity/chest/trapped"));
-        SPRITE_CHEST_TRAPPED_DOUBLE = map.registerSprite(new ResourceLocation("minecraft", "entity/chest/trapped_double"));
+        SPRITE_CHEST_TRAPPED_DOUBLE = registerNonSquareSprite(map, "entity/chest/trapped_double");
         SPRITE_CHEST_CHRISTMAS = map.registerSprite(new ResourceLocation("minecraft", "entity/chest/christmas"));
-        SPRITE_CHEST_CHRISTMAS_DOUBLE = map.registerSprite(new ResourceLocation("minecraft", "entity/chest/christmas_double"));
+        SPRITE_CHEST_CHRISTMAS_DOUBLE = registerNonSquareSprite(map, "entity/chest/christmas_double");
         SPRITE_CHEST_ENDER = map.registerSprite(new ResourceLocation("minecraft", "entity/chest/ender"));
-        SPRITE_SIGN = map.registerSprite(new ResourceLocation("minecraft", "entity/sign"));
+        SPRITE_SIGN = registerNonSquareSprite(map, "entity/sign");
 
         for (EnumDyeColor color : EnumDyeColor.values()) {
             String shulkerName = "entity/shulker/shulker_" + color.getDyeColorName();
@@ -539,6 +542,46 @@ public final class EBEModelBakery {
         // Also add as face quad if axis-aligned (no partRot) for culling
         if (partRot == null) {
             // SimpleBakedModel.Builder.addFaceQuad or addGeneralQuad - addGeneralQuad is always rendered and safe for non-full blocks
+        }
+    }
+
+    private static TextureAtlasSprite registerNonSquareSprite(TextureMap map, String path) {
+        ResourceLocation loc = new ResourceLocation("minecraft", path);
+        TextureAtlasSprite existing = map.getTextureExtry(loc.toString());
+        if (existing != null) {
+            return existing;
+        }
+        NonSquareSprite sprite = new NonSquareSprite(loc.toString());
+        map.setTextureEntry(sprite);
+        return sprite;
+    }
+
+    private static final class NonSquareSprite extends TextureAtlasSprite {
+        NonSquareSprite(String spriteName) {
+            super(spriteName);
+        }
+
+        @Override
+        public boolean hasCustomLoader(IResourceManager manager, ResourceLocation location) {
+            return true;
+        }
+
+        @Override
+        public boolean load(IResourceManager manager, ResourceLocation location, java.util.function.Function<ResourceLocation, TextureAtlasSprite> textureGetter) {
+            this.clearFramesTextureData();
+            try (IResource res = manager.getResource(location)) {
+                java.awt.image.BufferedImage img = TextureUtil.readBufferedImage(res.getInputStream());
+                this.width = img.getWidth();
+                this.height = img.getHeight();
+                int[][] data = new int[Minecraft.getMinecraft().gameSettings.mipmapLevels + 1][];
+                data[0] = new int[this.width * this.height];
+                img.getRGB(0, 0, this.width, this.height, data[0], 0, this.width);
+                this.framesTextureData.add(data);
+                return false;
+            } catch (java.io.IOException e) {
+                EnhancedBlockEntities.LOG.error("Failed to load non-square sprite {}", location, e);
+                return true;
+            }
         }
     }
 
