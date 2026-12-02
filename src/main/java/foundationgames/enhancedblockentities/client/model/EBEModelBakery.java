@@ -504,6 +504,12 @@ public final class EBEModelBakery {
         } else {
             if (bottom) {
                 addModelBox(b, sprite, 64, 64, 0, 0, 0, 16, 8, 16, 0, 28, 16, 8, 16, rot, null);
+                // Add inward-facing interior faces so the open shulker box shows the inside of its base walls & floor
+                addQuad(b, sprite, 64, 64, 0, 0, 15.98F, 16, 8, 15.98F, EnumFacing.NORTH, 48, 44, 64, 52, rot, null);
+                addQuad(b, sprite, 64, 64, 0, 0, 0.02F, 16, 8, 0.02F, EnumFacing.SOUTH, 16, 44, 32, 52, rot, null);
+                addQuad(b, sprite, 64, 64, 15.98F, 0, 0, 15.98F, 8, 16, EnumFacing.WEST, 0, 44, 16, 52, rot, null);
+                addQuad(b, sprite, 64, 64, 0.02F, 0, 0, 0.02F, 8, 16, EnumFacing.EAST, 32, 44, 48, 52, rot, null);
+                addQuad(b, sprite, 64, 64, 0, 0.02F, 0, 16, 0.02F, 16, EnumFacing.UP, 32, 28, 48, 44, rot, null);
             }
             if (lid) {
                 addModelBox(b, sprite, 64, 64, 0, 4, 0, 16, 16, 16, 0, 0, 16, 12, 16, rot, null);

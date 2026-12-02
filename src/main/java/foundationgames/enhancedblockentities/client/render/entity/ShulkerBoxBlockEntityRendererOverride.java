@@ -39,7 +39,9 @@ public class ShulkerBoxBlockEntityRendererOverride extends BlockEntityRendererOv
 
         int colorMeta = shulker.getColor().getMetadata();
         IBakedModel lidModel = EBEModelBakery.getShulkerLidModel(colorMeta, facing.getIndex());
+        GlStateManager.disableCull();
         EBEUtil.renderBakedModel(lidModel, state);
+        GlStateManager.enableCull();
 
         GlStateManager.popMatrix();
     }
