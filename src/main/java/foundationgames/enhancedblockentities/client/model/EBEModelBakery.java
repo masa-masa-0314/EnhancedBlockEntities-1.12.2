@@ -369,8 +369,17 @@ public final class EBEModelBakery {
     private static IBakedModel bakeSingleChest(TextureAtlasSprite sprite, ModelRotation rot, boolean trunk, boolean lid) {
         SimpleBakedModel.Builder b = new SimpleBakedModel.Builder(new ModelBlockStub(), ItemOverrideList.NONE).setTexture(sprite);
         if (trunk) {
-            // Base 14x10x14 at (1,0,1)-(15,10,15), texOffset (0, 19)
-            addModelBox(b, sprite, 64, 64, 1, 0, 1, 15, 10, 15, 0, 19, 14, 10, 14, rot, null);
+            // When closed (trunk && lid), stop trunk at y=9 to prevent 1px z-fighting with lid [9..14]
+            float topY = lid ? 9 : 10;
+            float vTop = lid ? 34 : 33;
+            addQuad(b, sprite, 64, 64, 1, 0, 1, 15, topY, 15, EnumFacing.NORTH, 14, vTop, 28, 43, rot, null);
+            addQuad(b, sprite, 64, 64, 1, 0, 1, 15, topY, 15, EnumFacing.SOUTH, 42, vTop, 56, 43, rot, null);
+            addQuad(b, sprite, 64, 64, 1, 0, 1, 15, topY, 15, EnumFacing.WEST, 28, vTop, 42, 43, rot, null);
+            addQuad(b, sprite, 64, 64, 1, 0, 1, 15, topY, 15, EnumFacing.EAST, 0, vTop, 14, 43, rot, null);
+            addQuad(b, sprite, 64, 64, 1, 0, 1, 15, topY, 15, EnumFacing.DOWN, 28, 19, 42, 33, rot, null);
+            if (!lid) {
+                addQuad(b, sprite, 64, 64, 1, 0, 1, 15, 10, 15, EnumFacing.UP, 14, 19, 28, 33, rot, null);
+            }
         }
         if (lid) {
             // Lid 14x5x14 at (1,9,1)-(15,14,15), texOffset (0, 0)
@@ -479,11 +488,27 @@ public final class EBEModelBakery {
     // --- Shulker Box (64x64) ---
     private static IBakedModel bakeShulker(TextureAtlasSprite sprite, ModelRotation rot, boolean bottom, boolean lid) {
         SimpleBakedModel.Builder b = new SimpleBakedModel.Builder(new ModelBlockStub(), ItemOverrideList.NONE).setTexture(sprite);
-        if (bottom) {
-            addModelBox(b, sprite, 64, 64, 0, 0, 0, 16, 8, 16, 0, 28, 16, 8, 16, rot, null);
-        }
-        if (lid) {
-            addModelBox(b, sprite, 64, 64, 0, 4, 0, 16, 16, 16, 0, 0, 16, 12, 16, rot, null);
+        if (bottom && lid) {
+            // Avoid z-fighting on y=[4..8] where lid overlaps bottom:
+            // Render only visible bottom [0..4] (side UV v=48..52, plus DOWN) and full lid [4..16] (without hidden DOWN)
+            addQuad(b, sprite, 64, 64, 0, 0, 0, 16, 4, 16, EnumFacing.NORTH, 16, 48, 32, 52, rot, null);
+            addQuad(b, sprite, 64, 64, 0, 0, 0, 16, 4, 16, EnumFacing.SOUTH, 48, 48, 64, 52, rot, null);
+            addQuad(b, sprite, 64, 64, 0, 0, 0, 16, 4, 16, EnumFacing.WEST, 32, 48, 48, 52, rot, null);
+            addQuad(b, sprite, 64, 64, 0, 0, 0, 16, 4, 16, EnumFacing.EAST, 0, 48, 16, 52, rot, null);
+            addQuad(b, sprite, 64, 64, 0, 0, 0, 16, 4, 16, EnumFacing.DOWN, 32, 28, 48, 44, rot, null);
+
+            addQuad(b, sprite, 64, 64, 0, 4, 0, 16, 16, 16, EnumFacing.NORTH, 16, 16, 32, 28, rot, null);
+            addQuad(b, sprite, 64, 64, 0, 4, 0, 16, 16, 16, EnumFacing.SOUTH, 48, 16, 64, 28, rot, null);
+            addQuad(b, sprite, 64, 64, 0, 4, 0, 16, 16, 16, EnumFacing.WEST, 32, 16, 48, 28, rot, null);
+            addQuad(b, sprite, 64, 64, 0, 4, 0, 16, 16, 16, EnumFacing.EAST, 0, 16, 16, 28, rot, null);
+            addQuad(b, sprite, 64, 64, 0, 4, 0, 16, 16, 16, EnumFacing.UP, 16, 0, 32, 16, rot, null);
+        } else {
+            if (bottom) {
+                addModelBox(b, sprite, 64, 64, 0, 0, 0, 16, 8, 16, 0, 28, 16, 8, 16, rot, null);
+            }
+            if (lid) {
+                addModelBox(b, sprite, 64, 64, 0, 4, 0, 16, 16, 16, 0, 0, 16, 12, 16, rot, null);
+            }
         }
         return b.makeBakedModel();
     }

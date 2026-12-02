@@ -68,7 +68,7 @@ public class DynamicItemBakedModel implements IBakedModel {
     @Override
     @SuppressWarnings("deprecation")
     public ItemCameraTransforms getItemCameraTransforms() {
-        return BLOCK_ITEM_TRANSFORMS;
+        return this.enabledSupplier.getAsBoolean() ? BLOCK_ITEM_TRANSFORMS : this.fallback.getItemCameraTransforms();
     }
 
     @Override
