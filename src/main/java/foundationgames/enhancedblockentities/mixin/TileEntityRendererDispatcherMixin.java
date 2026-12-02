@@ -40,11 +40,11 @@ public abstract class TileEntityRendererDispatcherMixin {
             cancellable = true
     )
     private void enhanced_bes$renderOverrides(TileEntity tileEntityIn, double x, double y, double z, float partialTicks, int destroyStage, float alpha, CallbackInfo ci) {
-        if (!this.enhanced_bes$inWorldRender || tileEntityIn == null || !tileEntityIn.hasWorld()) return;
+        if (!this.enhanced_bes$inWorldRender || destroyStage >= 0 || tileEntityIn == null || !tileEntityIn.hasWorld()) return;
 
         EnhancedBlockEntityRegistry.Entry entry = EnhancedBlockEntityRegistry.ENTITIES.get(tileEntityIn.getClass());
         if (entry != null && EnhancedBlockEntityRegistry.BLOCKS.contains(tileEntityIn.getBlockType())) {
-            if (destroyStage < 0 && entry.condition.shouldRender(tileEntityIn)) {
+            if (entry.condition.shouldRender(tileEntityIn)) {
                 TileEntitySpecialRenderer<TileEntity> renderer = this.getRenderer(tileEntityIn);
                 if (renderer != null) {
                     entry.renderer.render(renderer, tileEntityIn, x, y, z, partialTicks, destroyStage, alpha);
