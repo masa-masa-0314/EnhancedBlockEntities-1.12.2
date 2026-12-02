@@ -7,6 +7,7 @@
   "client": [
     "BlockModelShapesMixin",
     "BlockRendererDispatcherMixin",
+    "BlockShulkerBoxMixin",
     "BlockStateContainerStateMixin",
     "TileEntityChestMixin",
     "TileEntityEnderChestMixin",

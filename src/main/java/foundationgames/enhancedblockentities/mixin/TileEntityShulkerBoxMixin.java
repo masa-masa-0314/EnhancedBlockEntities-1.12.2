@@ -18,6 +18,7 @@ public abstract class TileEntityShulkerBoxMixin extends TileEntity implements Ap
 
     @Unique private int enhanced_bes$modelState = 0;
     @Unique private int enhanced_bes$renderState = 0;
+    @Unique private int enhanced_bes$closingTicks = 0;
 
     @Inject(method = "update", at = @At("TAIL"))
     private void enhanced_bes$listenForOpenClose(CallbackInfo ci) {
@@ -25,8 +26,22 @@ public abstract class TileEntityShulkerBoxMixin extends TileEntity implements Ap
             return;
         }
         int mState = (this.progress > 0.0F || this.progressOld > 0.0F) ? 1 : 0;
-        if (this.enhanced_bes$modelState != mState) {
-            this.updateAppearanceState(mState, this.world, this.pos);
+        if (mState == 1) {
+            this.enhanced_bes$closingTicks = 0;
+            if (this.enhanced_bes$modelState != 1 || this.enhanced_bes$renderState != 1) {
+                this.updateAppearanceState(1, this.world, this.pos);
+            }
+        } else {
+            if (this.enhanced_bes$modelState != 0) {
+                this.enhanced_bes$modelState = 0;
+                this.enhanced_bes$closingTicks = 4;
+                this.world.markBlockRangeForRenderUpdate(this.pos, this.pos);
+            } else if (this.enhanced_bes$closingTicks > 0) {
+                this.enhanced_bes$closingTicks--;
+                if (this.enhanced_bes$closingTicks == 0) {
+                    this.enhanced_bes$renderState = 0;
+                }
+            }
         }
     }
 

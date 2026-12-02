@@ -223,7 +223,7 @@ public final class EBEModelBakery {
             TileEntity te = ctx.world.getTileEntity(ctx.pos);
             if (te instanceof TileEntityChest) {
                 TileEntityChest chest = (TileEntityChest) te;
-                if (te instanceof AppearanceStateHolder && ((AppearanceStateHolder) te).getRenderState() == 1) {
+                if (te instanceof AppearanceStateHolder && ((AppearanceStateHolder) te).getModelState() == 1) {
                     open = true;
                 }
                 // Determine double chest side using facing
@@ -248,7 +248,7 @@ public final class EBEModelBakery {
         RenderContext ctx = RenderContext.get();
         if (ctx.world != null && ctx.pos != null) {
             TileEntity te = ctx.world.getTileEntity(ctx.pos);
-            if (te instanceof AppearanceStateHolder && ((AppearanceStateHolder) te).getRenderState() == 1) {
+            if (te instanceof AppearanceStateHolder && ((AppearanceStateHolder) te).getModelState() == 1) {
                 return EnhancedBlockEntities.CONFIG.experimentalChests ? CHEST_MODELS[3][1][fIdx] : EMPTY_MODEL;
             }
         }
@@ -259,7 +259,7 @@ public final class EBEModelBakery {
         RenderContext ctx = RenderContext.get();
         if (ctx.world != null && ctx.pos != null) {
             TileEntity te = ctx.world.getTileEntity(ctx.pos);
-            if (te instanceof AppearanceStateHolder && ((AppearanceStateHolder) te).getRenderState() == 1) {
+            if (te instanceof AppearanceStateHolder && ((AppearanceStateHolder) te).getModelState() == 1) {
                 return SHULKER_BOTTOM_MODELS[colorMeta][fIdx];
             }
         }
@@ -412,14 +412,14 @@ public final class EBEModelBakery {
             float kx2 = isLeft ? 1 : 16;
             float kuOffset = isLeft ? 1 : 0;
             float knOffset = isLeft ? 0 : 1;
-            addQuad(b, sprite, 128, 64, kx1, 7, 0, kx2, 11, 1, EnumFacing.NORTH, 1 + knOffset, 1, 2 + knOffset, 5, rot, null);
-            addQuad(b, sprite, 128, 64, kx1, 7, 0, kx2, 11, 1, EnumFacing.SOUTH, 3 + kuOffset, 1, 4 + kuOffset, 5, rot, null);
-            addQuad(b, sprite, 128, 64, kx1, 7, 0, kx2, 11, 1, EnumFacing.UP, 1 + kuOffset, 0, 2 + kuOffset, 1, rot, null);
-            addQuad(b, sprite, 128, 64, kx1, 7, 0, kx2, 11, 1, EnumFacing.DOWN, 3 + kuOffset, 0, 4 + kuOffset, 1, rot, null);
+            addQuad(b, sprite, 128, 128, kx1, 7, 0, kx2, 11, 1, EnumFacing.NORTH, 1 + knOffset, 1, 2 + knOffset, 5, rot, null);
+            addQuad(b, sprite, 128, 128, kx1, 7, 0, kx2, 11, 1, EnumFacing.SOUTH, 3 + kuOffset, 1, 4 + kuOffset, 5, rot, null);
+            addQuad(b, sprite, 128, 128, kx1, 7, 0, kx2, 11, 1, EnumFacing.UP, 1 + kuOffset, 0, 2 + kuOffset, 1, rot, null);
+            addQuad(b, sprite, 128, 128, kx1, 7, 0, kx2, 11, 1, EnumFacing.DOWN, 3 + kuOffset, 0, 4 + kuOffset, 1, rot, null);
             if (isLeft) {
-                addQuad(b, sprite, 128, 64, kx1, 7, 0, kx2, 11, 1, EnumFacing.EAST, 2, 1, 3, 5, rot, null);
+                addQuad(b, sprite, 128, 128, kx1, 7, 0, kx2, 11, 1, EnumFacing.EAST, 2, 1, 3, 5, rot, null);
             } else {
-                addQuad(b, sprite, 128, 64, kx1, 7, 0, kx2, 11, 1, EnumFacing.WEST, 0, 1, 1, 5, rot, null);
+                addQuad(b, sprite, 128, 128, kx1, 7, 0, kx2, 11, 1, EnumFacing.WEST, 0, 1, 1, 5, rot, null);
             }
         }
         return b.makeBakedModel();
@@ -433,12 +433,12 @@ public final class EBEModelBakery {
         // Front (-Z): u+dz .. u+dz+dx (30px). Left half is [u+dz .. u+dz+15], Right half is [u+dz+15 .. u+dz+30]
         float frontU1 = isLeft ? u + dz : u + dz + 15;
         float frontU2 = isLeft ? u + dz + 15 : u + dz + 30;
-        addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.NORTH, frontU1, vTop, frontU2, v + dz + dy, rot, null);
+        addQuad(b, sprite, 128, 128, x1, y1, z1, x2, y2, z2, EnumFacing.NORTH, frontU1, vTop, frontU2, v + dz + dy, rot, null);
 
         // Back (+Z): u+dz+dx+dz .. u+dz+dx+dz+dx (30px), reversed X
         float backU1 = isLeft ? u + dz + dx + dz + 15 : u + dz + dx + dz;
         float backU2 = isLeft ? u + dz + dx + dz + 30 : u + dz + dx + dz + 15;
-        addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.SOUTH, backU1, vTop, backU2, v + dz + dy, rot, null);
+        addQuad(b, sprite, 128, 128, x1, y1, z1, x2, y2, z2, EnumFacing.SOUTH, backU1, vTop, backU2, v + dz + dy, rot, null);
 
         // Top (+Y): u+dz .. u+dz+dx (30px). In FaceBakery UP: u1=minX (WEST), u2=maxX (EAST)
         // isLeft (EAST block): minX is seam (u+dz+15), maxX is outer EAST (u+dz+30)
@@ -446,20 +446,20 @@ public final class EBEModelBakery {
         if (!omitTopAndTrim1Px) {
             float topU1 = isLeft ? u + dz + 15 : u + dz;
             float topU2 = isLeft ? u + dz + 30 : u + dz + 15;
-            addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.UP, topU1, v, topU2, v + dz, rot, null);
+            addQuad(b, sprite, 128, 128, x1, y1, z1, x2, y2, z2, EnumFacing.UP, topU1, v, topU2, v + dz, rot, null);
         }
 
         // Bottom (-Y): u+dz+dx .. u+dz+dx+dx (30px)
         float botU1 = isLeft ? u + dz + dx + 15 : u + dz + dx;
         float botU2 = isLeft ? u + dz + dx + 30 : u + dz + dx + 15;
-        addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.DOWN, botU1, v, botU2, v + dz, rot, null);
+        addQuad(b, sprite, 128, 128, x1, y1, z1, x2, y2, z2, EnumFacing.DOWN, botU1, v, botU2, v + dz, rot, null);
 
         if (isLeft) {
             // Outer EAST side (+X)
-            addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.EAST, u, vTop, u + dz, v + dz + dy, rot, null);
+            addQuad(b, sprite, 128, 128, x1, y1, z1, x2, y2, z2, EnumFacing.EAST, u, vTop, u + dz, v + dz + dy, rot, null);
         } else {
             // Outer WEST side (-X)
-            addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.WEST, u + dz + dx, vTop, u + dz + dx + dz, v + dz + dy, rot, null);
+            addQuad(b, sprite, 128, 128, x1, y1, z1, x2, y2, z2, EnumFacing.WEST, u + dz + dx, vTop, u + dz + dx + dz, v + dz + dy, rot, null);
         }
     }
 
@@ -480,16 +480,17 @@ public final class EBEModelBakery {
         BlockPartRotation bpr = Math.abs(angle) > 0.01F ? new BlockPartRotation(new Vector3f(0.5F, 0.5F, 0.5F), EnumFacing.Axis.Y, angle, false) : null;
 
         // Stick: 2x14x2 scaled by 2/3 -> 1.3333 x 9.3333 x 1.3333 at x=[7.3333..8.6667], y=[0..9.3333], z=[7.3333..8.6667]
-        addModelBox(b, sprite, 64, 32, 7.3333F, 0.0F, 7.3333F, 8.6667F, 9.3333F, 8.6667F, 0, 14, 2, 14, 2, mr, bpr);
+        // sign.png (64x32) is square-padded to 64x64 in NonSquareSprite
+        addModelBox(b, sprite, 64, 64, 7.3333F, 0.0F, 7.3333F, 8.6667F, 9.3333F, 8.6667F, 0, 14, 2, 14, 2, mr, bpr);
         // Board: 24x12x2 scaled by 2/3 -> 16 x 8 x 1.3333 at x=[0..16], y=[9.3333..17.3333], z=[7.3333..8.6667]
-        addModelBox(b, sprite, 64, 32, 0.0F, 9.3333F, 7.3333F, 16.0F, 17.3333F, 8.6667F, 0, 0, 24, 12, 2, mr, bpr);
+        addModelBox(b, sprite, 64, 64, 0.0F, 9.3333F, 7.3333F, 16.0F, 17.3333F, 8.6667F, 0, 0, 24, 12, 2, mr, bpr);
         return b.makeBakedModel();
     }
 
     private static IBakedModel bakeWallSign(TextureAtlasSprite sprite, ModelRotation rot) {
         SimpleBakedModel.Builder b = new SimpleBakedModel.Builder(new ModelBlockStub(), ItemOverrideList.NONE).setTexture(sprite);
         // Wall sign sits against the back wall (+Z in NORTH orientation -> z=[14.6667..16], y=[4.3333..12.3333])
-        addModelBox(b, sprite, 64, 32, 0.0F, 4.3333F, 14.6667F, 16.0F, 12.3333F, 16.0F, 0, 0, 24, 12, 2, rot, null);
+        addModelBox(b, sprite, 64, 64, 0.0F, 4.3333F, 14.6667F, 16.0F, 12.3333F, 16.0F, 0, 0, 24, 12, 2, rot, null);
         return b.makeBakedModel();
     }
 
@@ -497,19 +498,9 @@ public final class EBEModelBakery {
     private static IBakedModel bakeShulker(TextureAtlasSprite sprite, ModelRotation rot, boolean bottom, boolean lid) {
         SimpleBakedModel.Builder b = new SimpleBakedModel.Builder(new ModelBlockStub(), ItemOverrideList.NONE).setTexture(sprite);
         if (bottom && lid) {
-            // Avoid z-fighting on y=[4..8] where lid overlaps bottom:
-            // Render only visible bottom [0..4] (side UV v=48..52, plus DOWN) and full lid [4..16] (without hidden DOWN)
-            addQuad(b, sprite, 64, 64, 0, 0, 0, 16, 4, 16, EnumFacing.NORTH, 16, 48, 32, 52, rot, null);
-            addQuad(b, sprite, 64, 64, 0, 0, 0, 16, 4, 16, EnumFacing.SOUTH, 48, 48, 64, 52, rot, null);
-            addQuad(b, sprite, 64, 64, 0, 0, 0, 16, 4, 16, EnumFacing.WEST, 32, 48, 48, 52, rot, null);
-            addQuad(b, sprite, 64, 64, 0, 0, 0, 16, 4, 16, EnumFacing.EAST, 0, 48, 16, 52, rot, null);
-            addQuad(b, sprite, 64, 64, 0, 0, 0, 16, 4, 16, EnumFacing.DOWN, 32, 28, 48, 44, rot, null);
-
-            addQuad(b, sprite, 64, 64, 0, 4, 0, 16, 16, 16, EnumFacing.NORTH, 16, 16, 32, 28, rot, null);
-            addQuad(b, sprite, 64, 64, 0, 4, 0, 16, 16, 16, EnumFacing.SOUTH, 48, 16, 64, 28, rot, null);
-            addQuad(b, sprite, 64, 64, 0, 4, 0, 16, 16, 16, EnumFacing.WEST, 32, 16, 48, 28, rot, null);
-            addQuad(b, sprite, 64, 64, 0, 4, 0, 16, 16, 16, EnumFacing.EAST, 0, 16, 16, 28, rot, null);
-            addQuad(b, sprite, 64, 64, 0, 4, 0, 16, 16, 16, EnumFacing.UP, 16, 0, 32, 16, rot, null);
+            // Lid has transparent cutout windows on y=[4..8]; keep full base slightly inset (0.02px) behind lid so base shows through with zero z-fighting
+            addModelBox(b, sprite, 64, 64, 0.02F, 0.0F, 0.02F, 15.98F, 8.0F, 15.98F, 0, 28, 16, 8, 16, rot, null);
+            addModelBox(b, sprite, 64, 64, 0.0F, 4.0F, 0.0F, 16.0F, 16.0F, 16.0F, 0, 0, 16, 12, 16, rot, null);
         } else {
             if (bottom) {
                 addModelBox(b, sprite, 64, 64, 0, 0, 0, 16, 8, 16, 0, 28, 16, 8, 16, rot, null);
@@ -621,11 +612,14 @@ public final class EBEModelBakery {
             this.clearFramesTextureData();
             try (IResource res = manager.getResource(location)) {
                 java.awt.image.BufferedImage img = TextureUtil.readBufferedImage(res.getInputStream());
-                this.width = img.getWidth();
-                this.height = img.getHeight();
+                int origW = img.getWidth();
+                int origH = img.getHeight();
+                int size = Math.max(origW, origH);
+                this.width = size;
+                this.height = size;
                 int[][] data = new int[Minecraft.getMinecraft().gameSettings.mipmapLevels + 1][];
-                data[0] = new int[this.width * this.height];
-                img.getRGB(0, 0, this.width, this.height, data[0], 0, this.width);
+                data[0] = new int[size * size];
+                img.getRGB(0, 0, origW, origH, data[0], 0, size);
                 this.framesTextureData.add(data);
                 return false;
             } catch (java.io.IOException e) {
