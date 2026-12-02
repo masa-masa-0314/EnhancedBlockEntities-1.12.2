@@ -21,9 +21,13 @@ public class SignBlockEntityRendererOverride extends BlockEntityRendererOverride
     private static final float[] STANDING_NX = new float[16];
     private static final float[] STANDING_NZ = new float[16];
 
-    private static long lastFrameNanos = 0L;
-    private static int currentFrameRenderedSigns = 0;
-    private static int lastFrameRenderedSigns = 0;
+    private static final double SMART_BASE_DIST = 36.0D;
+    private static final double SMART_BASE_DIST_SQ = SMART_BASE_DIST * SMART_BASE_DIST;
+
+    // Count of front-facing non-empty signs within SMART_BASE_DIST (independent of current cutoff,
+    // so the distance cutoff never oscillates/flickers).
+    private static int currentFrameCandidateSigns = 0;
+    private static double activeSmartMaxDist = SMART_BASE_DIST;
 
     static {
         for (int i = 0; i < 16; i++) {
@@ -34,9 +38,37 @@ public class SignBlockEntityRendererOverride extends BlockEntityRendererOverride
     }
 
     /**
-     * Fast pre-check used both as the BlockEntityRenderCondition (before lightmap/GL setup)
-     * and inside render(). Performs empty-text check, dynamic smart distance check, and
-     * back-face culling against the camera position.
+     * Called once per world render pass from TileEntityRendererDispatcher#preDrawBatch().
+     * Updates the smart distance tier with hysteresis to prevent boundary flicker.
+     */
+    public static void onBeginFrame() {
+        int count = currentFrameCandidateSigns;
+        currentFrameCandidateSigns = 0;
+
+        double target = activeSmartMaxDist;
+        if (target >= 36.0D) {
+            if (count > 140) target = 14.0D;
+            else if (count > 70) target = 18.0D;
+            else if (count > 30) target = 24.0D;
+        } else if (target >= 24.0D) {
+            if (count > 140) target = 14.0D;
+            else if (count > 70) target = 18.0D;
+            else if (count < 20) target = 36.0D;
+        } else if (target >= 18.0D) {
+            if (count > 140) target = 14.0D;
+            else if (count < 20) target = 36.0D;
+            else if (count < 50) target = 24.0D;
+        } else {
+            if (count < 20) target = 36.0D;
+            else if (count < 50) target = 24.0D;
+            else if (count < 100) target = 18.0D;
+        }
+        activeSmartMaxDist = target;
+    }
+
+    /**
+     * Fast pre-check used as the BlockEntityRenderCondition (before lightmap/GL setup).
+     * Performs empty-text check, back-face culling, and hysteresis-stabilized smart distance check.
      */
     public static boolean shouldRenderSignText(TileEntity te) {
         if (!(te instanceof TileEntitySign)) {
@@ -49,14 +81,6 @@ public class SignBlockEntityRendererOverride extends BlockEntityRendererOverride
             return false;
         }
 
-        // Update per-frame sign counter for dynamic smart distance
-        long now = System.nanoTime();
-        if (now - lastFrameNanos > 4_000_000L) {
-            lastFrameRenderedSigns = currentFrameRenderedSigns;
-            currentFrameRenderedSigns = 0;
-            lastFrameNanos = now;
-        }
-
         BlockPos pos = sign.getPos();
         double camX = TileEntityRendererDispatcher.staticPlayerX;
         double camY = TileEntityRendererDispatcher.staticPlayerY;
@@ -67,13 +91,7 @@ public class SignBlockEntityRendererOverride extends BlockEntityRendererOverride
         double dz = (pos.getZ() + 0.5D) - camZ;
         double distSq = dx * dx + dy * dy + dz * dz;
 
-        // 2. Distance check (with density-aware smart mode)
-        double maxDist = getMaxTextDistance();
-        if (maxDist > 0.0D && distSq > maxDist * maxDist) {
-            return false;
-        }
-
-        // 3. Back-face culling: skip signs facing away from the camera
+        // 2. Back-face culling: skip signs facing away from the camera
         Block block = sign.getBlockType();
         int meta = sign.getBlockMetadata();
         float nx;
@@ -115,8 +133,14 @@ public class SignBlockEntityRendererOverride extends BlockEntityRendererOverride
             return false;
         }
 
-        currentFrameRenderedSigns++;
-        return true;
+        // Count front-facing non-empty signs within base radius (independent of activeSmartMaxDist)
+        if (distSq <= SMART_BASE_DIST_SQ) {
+            currentFrameCandidateSigns++;
+        }
+
+        // 3. Distance check
+        double maxDist = getMaxTextDistance();
+        return maxDist < 0.0D || distSq <= maxDist * maxDist;
     }
 
     private static boolean hasVisibleText(TileEntitySign sign) {
@@ -150,16 +174,7 @@ public class SignBlockEntityRendererOverride extends BlockEntityRendererOverride
                 return 16.0D;
             case "smart":
             default:
-                if (lastFrameRenderedSigns > 120) {
-                    return 14.0D;
-                }
-                if (lastFrameRenderedSigns > 60) {
-                    return 18.0D;
-                }
-                if (lastFrameRenderedSigns > 25) {
-                    return 24.0D;
-                }
-                return 36.0D;
+                return activeSmartMaxDist;
         }
     }
 

@@ -1,9 +1,11 @@
 package foundationgames.enhancedblockentities.mixin;
 
 import foundationgames.enhancedblockentities.EnhancedBlockEntityRegistry;
+import foundationgames.enhancedblockentities.client.render.entity.SignBlockEntityRendererOverride;
 import net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraftforge.client.MinecraftForgeClient;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -17,6 +19,13 @@ public abstract class TileEntityRendererDispatcherMixin {
 
     @Unique
     private boolean enhanced_bes$inWorldRender = false;
+
+    @Inject(method = "preDrawBatch", at = @At("HEAD"), remap = false)
+    private void enhanced_bes$onPreDrawBatch(CallbackInfo ci) {
+        if (MinecraftForgeClient.getRenderPass() == 0) {
+            SignBlockEntityRendererOverride.onBeginFrame();
+        }
+    }
 
     @Inject(
             method = "render(Lnet/minecraft/tileentity/TileEntity;FI)V",
