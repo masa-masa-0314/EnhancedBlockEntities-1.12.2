@@ -396,7 +396,8 @@ public final class EBEModelBakery {
             float kx1 = isLeft ? 0 : 15;
             float kx2 = isLeft ? 1 : 16;
             float kuOffset = isLeft ? 1 : 0;
-            addQuad(b, sprite, 128, 64, kx1, 7, 0, kx2, 11, 1, EnumFacing.NORTH, 1 + kuOffset, 1, 2 + kuOffset, 5, rot, null);
+            float knOffset = isLeft ? 0 : 1;
+            addQuad(b, sprite, 128, 64, kx1, 7, 0, kx2, 11, 1, EnumFacing.NORTH, 1 + knOffset, 1, 2 + knOffset, 5, rot, null);
             addQuad(b, sprite, 128, 64, kx1, 7, 0, kx2, 11, 1, EnumFacing.SOUTH, 3 + kuOffset, 1, 4 + kuOffset, 5, rot, null);
             addQuad(b, sprite, 128, 64, kx1, 7, 0, kx2, 11, 1, EnumFacing.UP, 1 + kuOffset, 0, 2 + kuOffset, 1, rot, null);
             addQuad(b, sprite, 128, 64, kx1, 7, 0, kx2, 11, 1, EnumFacing.DOWN, 3 + kuOffset, 0, 4 + kuOffset, 1, rot, null);
@@ -423,14 +424,16 @@ public final class EBEModelBakery {
         float backU2 = isLeft ? u + dz + dx + dz + 30 : u + dz + dx + dz + 15;
         addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.SOUTH, backU1, v + dz, backU2, v + dz + dy, rot, null);
 
-        // Top (+Y): u+dz .. u+dz+dx (30px)
-        float topU1 = isLeft ? u + dz : u + dz + 15;
-        float topU2 = isLeft ? u + dz + 15 : u + dz + 30;
+        // Top (+Y): u+dz .. u+dz+dx (30px). In FaceBakery UP: u1=minX (WEST), u2=maxX (EAST)
+        // isLeft (EAST block): minX is seam (u+dz+15), maxX is outer EAST (u+dz+30)
+        // !isLeft (WEST block): minX is outer WEST (u+dz), maxX is seam (u+dz+15)
+        float topU1 = isLeft ? u + dz + 15 : u + dz;
+        float topU2 = isLeft ? u + dz + 30 : u + dz + 15;
         addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.UP, topU1, v, topU2, v + dz, rot, null);
 
         // Bottom (-Y): u+dz+dx .. u+dz+dx+dx (30px)
-        float botU1 = isLeft ? u + dz + dx : u + dz + dx + 15;
-        float botU2 = isLeft ? u + dz + dx + 15 : u + dz + dx + 30;
+        float botU1 = isLeft ? u + dz + dx + 15 : u + dz + dx;
+        float botU2 = isLeft ? u + dz + dx + 30 : u + dz + dx + 15;
         addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.DOWN, botU1, v, botU2, v + dz, rot, null);
 
         if (isLeft) {
@@ -487,9 +490,15 @@ public final class EBEModelBakery {
     // --- Bed (64x64) ---
     private static IBakedModel bakeBedPiece(TextureAtlasSprite sprite, ModelRotation rot, boolean isHead) {
         SimpleBakedModel.Builder b = new SimpleBakedModel.Builder(new ModelBlockStub(), ItemOverrideList.NONE).setTexture(sprite);
-        // Mattress: 16x6x16 at y=[3..9]
-        float vOffset = isHead ? 0 : 22;
-        addModelBox(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, 0, vOffset, 16, 6, 16, rot, null);
+        // ModelBed has 16x16x6 boxes rotated 90 deg around X
+        float v = isHead ? 0 : 22;
+        addQuad(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, EnumFacing.UP, 6, v + 6, 22, v + 22, rot, null);
+        addQuad(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, EnumFacing.DOWN, 28, v + 6, 44, v + 22, rot, null);
+        addQuad(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, EnumFacing.NORTH, 6, v, 22, v + 6, rot, null);
+        addQuad(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, EnumFacing.SOUTH, 22, v, 38, v + 6, rot, null);
+        addQuadRot(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, EnumFacing.EAST, 22, v + 6, 28, v + 22, 90, rot, null);
+        addQuadRot(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, EnumFacing.WEST, 0, v + 6, 6, v + 22, 270, rot, null);
+
         // 2 legs at corners: 3x3x3 at y=[0..3]
         if (isHead) {
             addModelBox(b, sprite, 64, 64, 0, 0, 0, 3, 3, 3, 50, 6, 3, 3, 3, rot, null);
@@ -518,13 +527,20 @@ public final class EBEModelBakery {
                                 float x1, float y1, float z1, float x2, float y2, float z2,
                                 EnumFacing face, float u1, float v1, float u2, float v2,
                                 ModelRotation rot, @Nullable BlockPartRotation partRot) {
+        addQuadRot(b, sprite, texW, texH, x1, y1, z1, x2, y2, z2, face, u1, v1, u2, v2, 0, rot, partRot);
+    }
+
+    private static void addQuadRot(SimpleBakedModel.Builder b, TextureAtlasSprite sprite, float texW, float texH,
+                                   float x1, float y1, float z1, float x2, float y2, float z2,
+                                   EnumFacing face, float u1, float v1, float u2, float v2, int uvRot,
+                                   ModelRotation rot, @Nullable BlockPartRotation partRot) {
         float[] uvs = new float[]{
                 (u1 / texW) * 16.0F,
                 (v1 / texH) * 16.0F,
                 (u2 / texW) * 16.0F,
                 (v2 / texH) * 16.0F
         };
-        BlockFaceUV faceUV = new BlockFaceUV(uvs, 0);
+        BlockFaceUV faceUV = new BlockFaceUV(uvs, uvRot);
         BlockPartFace partFace = new BlockPartFace(null, -1, "", faceUV);
         BakedQuad quad = FACE_BAKERY.makeBakedQuad(
                 new Vector3f(x1, y1, z1),
