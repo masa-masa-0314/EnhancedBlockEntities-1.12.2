@@ -112,17 +112,18 @@ public final class EBEModelBakery {
         EnhancedBlockEntityRegistry.onModelsReload();
 
         // Replace item models for chests and shulker boxes
+        final int northIdx = EnumFacing.NORTH.getHorizontalIndex();
         replaceItemModel(event, Blocks.CHEST, () -> {
             int variant = DateUtil.isChristmas() ? 2 : 0;
-            return CHEST_MODELS[variant][0][0];
+            return CHEST_MODELS[variant][0][northIdx];
         }, () -> EnhancedBlockEntities.CONFIG.renderEnhancedChests);
 
         replaceItemModel(event, Blocks.TRAPPED_CHEST, () -> {
             int variant = DateUtil.isChristmas() ? 2 : 1;
-            return CHEST_MODELS[variant][0][0];
+            return CHEST_MODELS[variant][0][northIdx];
         }, () -> EnhancedBlockEntities.CONFIG.renderEnhancedChests);
 
-        replaceItemModel(event, Blocks.ENDER_CHEST, () -> CHEST_MODELS[3][0][0],
+        replaceItemModel(event, Blocks.ENDER_CHEST, () -> CHEST_MODELS[3][0][northIdx],
                 () -> EnhancedBlockEntities.CONFIG.renderEnhancedChests);
 
         for (EnumDyeColor color : EnumDyeColor.values()) {
