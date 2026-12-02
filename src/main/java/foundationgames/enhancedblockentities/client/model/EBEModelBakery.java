@@ -519,8 +519,11 @@ public final class EBEModelBakery {
         float v = isHead ? 0 : 22;
         addQuad(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, EnumFacing.UP, 6, v + 6, 22, v + 22, rot, null);
         addQuad(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, EnumFacing.DOWN, 28, v + 6, 44, v + 22, rot, null);
-        addQuad(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, EnumFacing.NORTH, 6, v, 22, v + 6, rot, null);
-        addQuad(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, EnumFacing.SOUTH, 22, v, 38, v + 6, rot, null);
+        if (isHead) {
+            addQuadRot(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, EnumFacing.NORTH, 6, v, 22, v + 6, 180, rot, null);
+        } else {
+            addQuadRot(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, EnumFacing.SOUTH, 22, v, 38, v + 6, 180, rot, null);
+        }
         addQuadRot(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, EnumFacing.EAST, 22, v + 6, 28, v + 22, 90, rot, null);
         addQuadRot(b, sprite, 64, 64, 0, 3, 0, 16, 9, 16, EnumFacing.WEST, 0, v + 6, 6, v + 22, 270, rot, null);
 
