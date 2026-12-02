@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.tileentity.TileEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -14,13 +15,32 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class TileEntityRendererDispatcherMixin {
     @Shadow public abstract <T extends TileEntity> TileEntitySpecialRenderer<T> getRenderer(TileEntity tileEntityIn);
 
+    @Unique
+    private boolean enhanced_bes$inWorldRender = false;
+
+    @Inject(
+            method = "render(Lnet/minecraft/tileentity/TileEntity;FI)V",
+            at = @At("HEAD")
+    )
+    private void enhanced_bes$enterWorldRender(TileEntity tileentityIn, float partialTicks, int destroyStage, CallbackInfo ci) {
+        this.enhanced_bes$inWorldRender = true;
+    }
+
+    @Inject(
+            method = "render(Lnet/minecraft/tileentity/TileEntity;FI)V",
+            at = @At("RETURN")
+    )
+    private void enhanced_bes$exitWorldRender(TileEntity tileentityIn, float partialTicks, int destroyStage, CallbackInfo ci) {
+        this.enhanced_bes$inWorldRender = false;
+    }
+
     @Inject(
             method = "render(Lnet/minecraft/tileentity/TileEntity;DDDFIF)V",
             at = @At("HEAD"),
             cancellable = true
     )
     private void enhanced_bes$renderOverrides(TileEntity tileEntityIn, double x, double y, double z, float partialTicks, int destroyStage, float alpha, CallbackInfo ci) {
-        if (tileEntityIn == null || !tileEntityIn.hasWorld()) return;
+        if (!this.enhanced_bes$inWorldRender || tileEntityIn == null || !tileEntityIn.hasWorld()) return;
 
         EnhancedBlockEntityRegistry.Entry entry = EnhancedBlockEntityRegistry.ENTITIES.get(tileEntityIn.getClass());
         if (entry != null && EnhancedBlockEntityRegistry.BLOCKS.contains(tileEntityIn.getBlockType())) {

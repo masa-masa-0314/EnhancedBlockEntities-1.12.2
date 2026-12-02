@@ -282,6 +282,10 @@ public final class EBEModelBakery {
         return CHEST_MODELS[variant][partBase + 2][fIdx];
     }
 
+    public static IBakedModel getChestTrunkModel(int variant, int partBase, int fIdx) {
+        return CHEST_MODELS[variant][partBase + 1][fIdx];
+    }
+
     public static IBakedModel getShulkerLidModel(int colorMeta, int fIdx) {
         return SHULKER_LID_MODELS[colorMeta][fIdx];
     }
@@ -398,10 +402,11 @@ public final class EBEModelBakery {
         float x1 = isLeft ? 0 : 1;
         float x2 = isLeft ? 15 : 16;
         if (trunk) {
-            addDoubleChestHalfBox(b, sprite, x1, 0, 1, x2, 10, 15, 0, 19, 30, 10, 14, isLeft, rot);
+            float topY = lid ? 9 : 10;
+            addDoubleChestHalfBox(b, sprite, x1, 0, 1, x2, topY, 15, 0, 19, 30, 10, 14, isLeft, rot, lid);
         }
         if (lid) {
-            addDoubleChestHalfBox(b, sprite, x1, 9, 1, x2, 14, 15, 0, 0, 30, 5, 14, isLeft, rot);
+            addDoubleChestHalfBox(b, sprite, x1, 9, 1, x2, 14, 15, 0, 0, 30, 5, 14, isLeft, rot, false);
             // Knob 1px half at seam
             float kx1 = isLeft ? 0 : 15;
             float kx2 = isLeft ? 1 : 16;
@@ -422,24 +427,27 @@ public final class EBEModelBakery {
 
     private static void addDoubleChestHalfBox(SimpleBakedModel.Builder b, TextureAtlasSprite sprite,
                                               float x1, float y1, float z1, float x2, float y2, float z2,
-                                              float u, float v, float dx, float dy, float dz, boolean isLeft, ModelRotation rot) {
+                                              float u, float v, float dx, float dy, float dz, boolean isLeft, ModelRotation rot, boolean omitTopAndTrim1Px) {
+        float vTop = omitTopAndTrim1Px ? v + dz + 1 : v + dz;
         // In 128x64 ModelLargeChest:
         // Front (-Z): u+dz .. u+dz+dx (30px). Left half is [u+dz .. u+dz+15], Right half is [u+dz+15 .. u+dz+30]
         float frontU1 = isLeft ? u + dz : u + dz + 15;
         float frontU2 = isLeft ? u + dz + 15 : u + dz + 30;
-        addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.NORTH, frontU1, v + dz, frontU2, v + dz + dy, rot, null);
+        addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.NORTH, frontU1, vTop, frontU2, v + dz + dy, rot, null);
 
         // Back (+Z): u+dz+dx+dz .. u+dz+dx+dz+dx (30px), reversed X
         float backU1 = isLeft ? u + dz + dx + dz + 15 : u + dz + dx + dz;
         float backU2 = isLeft ? u + dz + dx + dz + 30 : u + dz + dx + dz + 15;
-        addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.SOUTH, backU1, v + dz, backU2, v + dz + dy, rot, null);
+        addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.SOUTH, backU1, vTop, backU2, v + dz + dy, rot, null);
 
         // Top (+Y): u+dz .. u+dz+dx (30px). In FaceBakery UP: u1=minX (WEST), u2=maxX (EAST)
         // isLeft (EAST block): minX is seam (u+dz+15), maxX is outer EAST (u+dz+30)
         // !isLeft (WEST block): minX is outer WEST (u+dz), maxX is seam (u+dz+15)
-        float topU1 = isLeft ? u + dz + 15 : u + dz;
-        float topU2 = isLeft ? u + dz + 30 : u + dz + 15;
-        addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.UP, topU1, v, topU2, v + dz, rot, null);
+        if (!omitTopAndTrim1Px) {
+            float topU1 = isLeft ? u + dz + 15 : u + dz;
+            float topU2 = isLeft ? u + dz + 30 : u + dz + 15;
+            addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.UP, topU1, v, topU2, v + dz, rot, null);
+        }
 
         // Bottom (-Y): u+dz+dx .. u+dz+dx+dx (30px)
         float botU1 = isLeft ? u + dz + dx + 15 : u + dz + dx;
@@ -448,10 +456,10 @@ public final class EBEModelBakery {
 
         if (isLeft) {
             // Outer EAST side (+X)
-            addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.EAST, u, v + dz, u + dz, v + dz + dy, rot, null);
+            addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.EAST, u, vTop, u + dz, v + dz + dy, rot, null);
         } else {
             // Outer WEST side (-X)
-            addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.WEST, u + dz + dx, v + dz, u + dz + dx + dz, v + dz + dy, rot, null);
+            addQuad(b, sprite, 128, 64, x1, y1, z1, x2, y2, z2, EnumFacing.WEST, u + dz + dx, vTop, u + dz + dx + dz, v + dz + dy, rot, null);
         }
     }
 

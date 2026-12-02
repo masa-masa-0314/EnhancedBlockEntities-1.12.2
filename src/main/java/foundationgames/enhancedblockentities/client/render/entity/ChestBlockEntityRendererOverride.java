@@ -82,8 +82,11 @@ public class ChestBlockEntityRendererOverride extends BlockEntityRendererOverrid
 
         // If experimentalChests is false, also render the static trunk here when open
         if (!EnhancedBlockEntities.CONFIG.experimentalChests) {
-            // Trunk is already omitted from chunk when experimentalChests is false;
-            // we can render trunk without lid rotation
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(x, y, z);
+            IBakedModel trunkModel = EBEModelBakery.getChestTrunkModel(variant, partBase, facing.getHorizontalIndex());
+            EBEUtil.renderBakedModel(trunkModel, state);
+            GlStateManager.popMatrix();
         }
     }
 
